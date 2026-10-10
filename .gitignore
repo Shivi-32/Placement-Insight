@@ -1,0 +1,13 @@
+# Local configuration and Python environment
+.env
+.venv/
+__pycache__/
+*.py[cod]
+
+# Generated ingestion data
+ingestion/output/
+ingestion/raw/
+
+# Logs and database dumps
+*.log
+*.dmp
