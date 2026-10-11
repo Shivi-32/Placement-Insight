@@ -1,0 +1,198 @@
+
+Transaction READ succeeded.
+
+PASS - Read-only fingerprint guard: PLACEMENT_REBUILD @ FREEPDB1.
+
+
+PL/SQL procedure successfully completed.
+
+
+=== CONNECTION CONTEXT ===
+
+SESSION_USER
+--------------------------------------------------------------------------------------------------------------------------------
+CURRENT_SCHEMA
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CONTAINER_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PLACEMENT_REBUILD
+PLACEMENT_REBUILD
+FREEPDB1
+
+
+1 row selected.
+
+
+=== DATABASE OBJECT INVENTORY ===
+
+OBJECT_TYPE             OBJECT_NAME                                                                                                                      STATUS  LAST_DDL_TIME
+----------------------- -------------------------------------------------------------------------------------------------------------------------------- ------- -------------------
+INDEX                   IDX_JOB_SKILL_SKILL_ID                                                                                                           VALID   2026-10-09 23:23:42
+INDEX                   IDX_STUDENT_SKILL_SKILL_ID                                                                                                       VALID   2026-10-09 10:56:29
+INDEX                   PK_JOB_ELIGIBLE_PROGRAM                                                                                                          VALID   2026-10-09 10:56:29
+INDEX                   PK_JOB_SKILL                                                                                                                     VALID   2026-10-09 10:56:29
+INDEX                   PK_MARKET_SKILL_DEMAND                                                                                                           VALID   2026-10-09 10:56:29
+INDEX                   PK_PROJECT_SKILL                                                                                                                 VALID   2026-10-09 10:56:28
+INDEX                   PK_ROUND_RESULT                                                                                                                  VALID   2026-10-09 10:56:29
+INDEX                   PK_STUDENT_PREF_LOCATION                                                                                                         VALID   2026-10-09 10:56:28
+INDEX                   PK_STUDENT_PREF_ROLE                                                                                                             VALID   2026-10-09 10:56:28
+INDEX                   PK_STUDENT_SKILL                                                                                                                 VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009216                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009220                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009223                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009226                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009228                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009236                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009260                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009275                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009288                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009302                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   SYS_C009314                                                                                                                      VALID   2026-10-09 10:56:29
+INDEX                   SYS_C009331                                                                                                                      VALID   2026-10-09 10:56:29
+INDEX                   SYS_C009343                                                                                                                      VALID   2026-10-09 10:56:29
+INDEX                   SYS_C009351                                                                                                                      VALID   2026-10-09 10:56:29
+INDEX                   SYS_C009368                                                                                                                      VALID   2026-10-09 10:56:29
+INDEX                   SYS_C009371                                                                                                                      VALID   2026-10-09 10:56:29
+INDEX                   UQ_ALIAS_TEXT                                                                                                                    VALID   2026-10-09 10:56:28
+INDEX                   UQ_APP_STUDENT_JOB                                                                                                               VALID   2026-10-09 10:56:29
+INDEX                   UQ_COMPANY_NAME                                                                                                                  VALID   2026-10-09 10:56:28
+INDEX                   UQ_JOB_SOURCE                                                                                                                    VALID   2026-10-09 10:56:29
+INDEX                   UQ_LOCATION                                                                                                                      VALID   2026-10-09 10:56:28
+INDEX                   UQ_OFFER_APPLICATION                                                                                                             VALID   2026-10-09 10:56:29
+INDEX                   UQ_PROGRAM_NAME                                                                                                                  VALID   2026-10-09 10:56:28
+INDEX                   UQ_PROJECT_STUDENT_TITLE                                                                                                         VALID   2026-10-09 10:56:28
+INDEX                   UQ_ROLE_NAME                                                                                                                     VALID   2026-10-09 10:56:28
+INDEX                   UQ_ROUND_JOB_NO                                                                                                                  VALID   2026-10-09 10:56:29
+INDEX                   UQ_SKILL_NAME                                                                                                                    VALID   2026-10-09 10:56:28
+INDEX                   UQ_STUDENT_EMAIL                                                                                                                 VALID   2026-10-09 10:56:28
+INDEX                   UQ_STUDENT_REG                                                                                                                   VALID   2026-10-09 10:56:28
+PACKAGE                 PKG_PLACEMENT                                                                                                                    VALID   2026-10-09 10:57:58
+PACKAGE BODY            PKG_PLACEMENT                                                                                                                    VALID   2026-10-09 10:57:58
+SEQUENCE                APPLICATION_SEQ                                                                                                                  VALID   2026-10-09 10:56:29
+SEQUENCE                OFFER_SEQ                                                                                                                        VALID   2026-10-09 10:56:29
+TABLE                   APPLICATION                                                                                                                      VALID   2026-10-09 10:56:29
+TABLE                   COMPANY                                                                                                                          VALID   2026-10-09 10:56:28
+TABLE                   FIT_CONFIG                                                                                                                       VALID   2026-10-09 10:56:28
+TABLE                   HIST_PLACEMENT                                                                                                                   VALID   2026-10-09 10:56:29
+TABLE                   JOB                                                                                                                              VALID   2026-10-09 10:56:29
+TABLE                   JOB_ELIGIBILITY                                                                                                                  VALID   2026-10-09 10:56:29
+TABLE                   JOB_ELIGIBLE_PROGRAM                                                                                                             VALID   2026-10-09 10:56:29
+TABLE                   JOB_ROLE                                                                                                                         VALID   2026-10-09 10:56:28
+TABLE                   JOB_SKILL                                                                                                                        VALID   2026-10-09 23:23:42
+TABLE                   LOCATION                                                                                                                         VALID   2026-10-09 10:56:28
+TABLE                   MARKET_SKILL_DEMAND                                                                                                              VALID   2026-10-09 10:56:29
+TABLE                   OFFER                                                                                                                            VALID   2026-10-09 11:02:54
+TABLE                   PROGRAM                                                                                                                          VALID   2026-10-09 10:56:28
+TABLE                   PROJECT_SKILL                                                                                                                    VALID   2026-10-09 10:56:28
+TABLE                   RECRUITMENT_ROUND                                                                                                                VALID   2026-10-09 10:56:29
+TABLE                   ROUND_RESULT                                                                                                                     VALID   2026-10-09 11:02:54
+TABLE                   SKILL                                                                                                                            VALID   2026-10-09 10:56:28
+TABLE                   SKILL_ALIAS                                                                                                                      VALID   2026-10-09 10:56:28
+TABLE                   STUDENT                                                                                                                          VALID   2026-10-09 11:02:54
+TABLE                   STUDENT_CERTIFICATION                                                                                                            VALID   2026-10-09 10:56:28
+TABLE                   STUDENT_PREF_LOCATION                                                                                                            VALID   2026-10-09 10:56:28
+TABLE                   STUDENT_PREF_ROLE                                                                                                                VALID   2026-10-09 10:56:28
+TABLE                   STUDENT_PROJECT                                                                                                                  VALID   2026-10-09 10:56:28
+TABLE                   STUDENT_SKILL                                                                                                                    VALID   2026-10-09 10:56:28
+TRIGGER                 TRG_OFFER_ACCEPT                                                                                                                 VALID   2026-10-09 11:02:54
+TRIGGER                 TRG_ROUND_RESULT_CHECK                                                                                                           VALID   2026-10-09 11:02:54
+TRIGGER                 TRG_STUDENT_VALIDATE                                                                                                             VALID   2026-10-09 11:02:54
+VIEW                    V_COHORT_GAP                                                                                                                     VALID   2026-10-09 20:05:47
+VIEW                    V_ELIGIBILITY                                                                                                                    VALID   2026-10-09 11:02:54
+VIEW                    V_FIT                                                                                                                            VALID   2026-10-09 11:02:54
+VIEW                    V_PLACEMENT_SUMMARY                                                                                                              VALID   2026-10-09 11:02:54
+VIEW                    V_SKILL_GAP                                                                                                                      VALID   2026-10-09 11:02:54
+VIEW                    V_SKILL_MATCH                                                                                                                    VALID   2026-10-09 11:02:54
+VIEW                    V_STUDENT_COMPLETENESS                                                                                                           VALID   2026-10-09 11:02:54
+
+77 rows selected.
+
+
+=== ROW COUNTS FOR ALL TABLES ===
+APPLICATION                        | 1
+COMPANY                            | 3
+FIT_CONFIG                         | 8
+HIST_PLACEMENT                     | 2
+JOB                                | 3
+JOB_ELIGIBILITY                    | 3
+JOB_ELIGIBLE_PROGRAM               | 2
+JOB_ROLE                           | 3
+JOB_SKILL                          | 12
+LOCATION                           | 3
+MARKET_SKILL_DEMAND                | 5
+OFFER                              | 0
+PROGRAM                            | 2
+PROJECT_SKILL                      | 5
+RECRUITMENT_ROUND                  | 4
+ROUND_RESULT                       | 0
+SKILL                              | 8
+SKILL_ALIAS                        | 8
+STUDENT                            | 6
+STUDENT_CERTIFICATION              | 1
+STUDENT_PREF_LOCATION              | 4
+STUDENT_PREF_ROLE                  | 4
+STUDENT_PROJECT                    | 2
+STUDENT_SKILL                      | 12
+
+
+PL/SQL procedure successfully completed.
+
+
+=== SEQUENCE METADATA ===
+
+SEQUENCE_NAME                                                                                                                     MIN_VALUE  MAX_VALUE INCREMENT_BY LAST_NUMBER CACHE_SIZE O C
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ---------- ------------ ----------- ---------- - -
+APPLICATION_SEQ                                                                                                                           1 1.0000E+28            1        1005          0 N N
+OFFER_SEQ                                                                                                                                 1 1.0000E+28            1        2003          0 N N
+
+2 rows selected.
+
+
+=== PRESERVED APPLICATION RECORD ===
+
+APPLICATION_ID STUDENT_ID                     JOB_ID                         STATUS
+-------------- ------------------------------ ------------------------------ --------------------
+          1004 S001                           J001                           APPLIED
+
+1 row selected.
+
+
+=== FIT RESULTS FOR S001 ===
+
+STUDENT_ID                     JOB_ID                         ELIGIBILITY_ SKILL_MATCH EVIDENCE_SUPPORT PREFERENCE_MATCH  FIT_INDEX FIT_BAND
+------------------------------ ------------------------------ ------------ ----------- ---------------- ---------------- ---------- --------
+S001                           J001                           ELIGIBLE              60               60              100         68 Moderate
+S001                           J002                           ELIGIBLE              50               50            66.67      53.33 Moderate
+S001                           J003                           ELIGIBLE           66.67            66.67            66.67      66.67 Moderate
+
+3 rows selected.
+
+
+=== SKILL GAP RESULTS FOR REFERENCE STUDENTS ===
+
+STUDENT_ID                     JOB_ID                         CANONICAL_NAME                                                                                       GAP_TYP
+------------------------------ ------------------------------ ---------------------------------------------------------------------------------------------------- -------
+S001                           J001                           Excel                                                                                                MISSING
+S001                           J001                           Statistics                                                                                           MISSING
+S004                           J001                           Excel                                                                                                MISSING
+S004                           J001                           Statistics                                                                                           MISSING
+S006                           J001                           Excel                                                                                                MISSING
+S006                           J001                           Statistics                                                                                           MISSING
+
+6 rows selected.
+
+
+=== COHORT GAP RESULTS ===
+
+  SKILL_ID SKILL                                                                                                DEMAND_PAIRS UNMET_PAIRS   GAP_RATE STUDENTS_AFFECTED_COUNT STUDENTS_AFFECTED_PCT
+---------- ---------------------------------------------------------------------------------------------------- ------------ ----------- ---------- ----------------------- ---------------------
+         1 Python                                                                                                          8           0          0                       0                     0
+         2 SQL                                                                                                             8           0          0                       0                     0
+         3 Power BI                                                                                                        4           1         25                       1                    25
+         4 Statistics                                                                                                      4           4        100                       4                   100
+         5 Excel                                                                                                           4           4        100                       4                   100
+         6 Machine Learning                                                                                                4           4        100                       4                   100
+         7 Pandas                                                                                                          4           4        100                       4                   100
+
+7 rows selected.
+

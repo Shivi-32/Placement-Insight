@@ -1,0 +1,228 @@
+/*
+  fingerprint_demo_readonly.sql
+  Purpose: capture a read-only baseline of the existing DEMO schema.
+
+  Allowed target: PLACEMENT_REBUILD @ FREEPDB1.
+  No DDL or DML is performed.
+*/
+
+SET ECHO OFF
+SET VERIFY OFF
+SET DEFINE OFF
+SET FEEDBACK ON
+SET SERVEROUTPUT ON SIZE UNLIMITED
+SET PAGESIZE 200
+SET LINESIZE 220
+SET LONG 2000000
+SET LONGCHUNKSIZE 32767
+SET TRIMSPOOL ON
+
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+WHENEVER OSERROR EXIT 1 ROLLBACK
+
+SPOOL C:\Users\glenn\Placement_Intelligence_DBMS\docs\evidence\demo_fingerprint.txt
+
+/*
+  First database statement: start a read-only transaction.
+*/
+SET TRANSACTION READ ONLY;
+
+DECLARE
+    l_session_user    VARCHAR2(128);
+    l_current_schema  VARCHAR2(128);
+    l_container       VARCHAR2(128);
+    l_forbidden_roles PLS_INTEGER;
+BEGIN
+    l_session_user :=
+        SYS_CONTEXT('USERENV', 'SESSION_USER');
+
+    l_current_schema :=
+        SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA');
+
+    l_container :=
+        SYS_CONTEXT('USERENV', 'CON_NAME');
+
+    IF l_session_user <> 'PLACEMENT_REBUILD' THEN
+        RAISE_APPLICATION_ERROR(
+            -20980,
+            'STOP: fingerprint requires PLACEMENT_REBUILD.'
+        );
+    END IF;
+
+    IF l_current_schema <> l_session_user THEN
+        RAISE_APPLICATION_ERROR(
+            -20981,
+            'STOP: CURRENT_SCHEMA must match SESSION_USER.'
+        );
+    END IF;
+
+    IF l_container <> 'FREEPDB1' THEN
+        RAISE_APPLICATION_ERROR(
+            -20982,
+            'STOP: fingerprint requires FREEPDB1.'
+        );
+    END IF;
+
+    SELECT COUNT(*)
+      INTO l_forbidden_roles
+      FROM SESSION_ROLES
+     WHERE ROLE IN ('DBA', 'PDB_DBA');
+
+    IF l_forbidden_roles <> 0 THEN
+        RAISE_APPLICATION_ERROR(
+            -20983,
+            'STOP: fingerprint must not run with DBA/PDB_DBA enabled.'
+        );
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE(
+        'PASS - Read-only fingerprint guard: PLACEMENT_REBUILD @ FREEPDB1.'
+    );
+END;
+/
+
+PROMPT
+PROMPT === CONNECTION CONTEXT ===
+
+SELECT
+    USER AS SESSION_USER,
+    SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') AS CURRENT_SCHEMA,
+    SYS_CONTEXT('USERENV', 'CON_NAME') AS CONTAINER_NAME
+FROM DUAL;
+
+PROMPT
+PROMPT === DATABASE OBJECT INVENTORY ===
+
+SELECT
+    OBJECT_TYPE,
+    OBJECT_NAME,
+    STATUS,
+    TO_CHAR(LAST_DDL_TIME, 'YYYY-MM-DD HH24:MI:SS') AS LAST_DDL_TIME
+FROM USER_OBJECTS
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+PROMPT
+PROMPT === ROW COUNTS FOR ALL TABLES ===
+
+DECLARE
+    l_count PLS_INTEGER;
+BEGIN
+    FOR t IN (
+        SELECT TABLE_NAME
+        FROM USER_TABLES
+        ORDER BY TABLE_NAME
+    ) LOOP
+        EXECUTE IMMEDIATE
+            'SELECT COUNT(*) FROM "' || t.TABLE_NAME || '"'
+            INTO l_count;
+
+        DBMS_OUTPUT.PUT_LINE(
+            RPAD(t.TABLE_NAME, 35) || '| ' || TO_CHAR(l_count)
+        );
+    END LOOP;
+END;
+/
+
+PROMPT
+PROMPT === SEQUENCE METADATA ===
+
+SELECT
+    SEQUENCE_NAME,
+    MIN_VALUE,
+    MAX_VALUE,
+    INCREMENT_BY,
+    LAST_NUMBER,
+    CACHE_SIZE,
+    ORDER_FLAG,
+    CYCLE_FLAG
+FROM USER_SEQUENCES
+ORDER BY SEQUENCE_NAME;
+
+PROMPT
+PROMPT === PRESERVED APPLICATION RECORD ===
+
+SELECT
+    APPLICATION_ID,
+    STUDENT_ID,
+    JOB_ID,
+    STATUS
+FROM APPLICATION
+WHERE APPLICATION_ID = 1004;
+
+PROMPT
+PROMPT === FIT RESULTS FOR S001 ===
+
+SELECT
+    STUDENT_ID,
+    JOB_ID,
+    ELIGIBILITY_STATUS,
+    SKILL_MATCH,
+    EVIDENCE_SUPPORT,
+    PREFERENCE_MATCH,
+    FIT_INDEX,
+    FIT_BAND
+FROM V_FIT
+WHERE STUDENT_ID = 'S001'
+ORDER BY JOB_ID;
+
+PROMPT
+PROMPT === SKILL GAP RESULTS FOR REFERENCE STUDENTS ===
+
+SELECT
+    STUDENT_ID,
+    JOB_ID,
+    CANONICAL_NAME,
+    GAP_TYPE
+FROM V_SKILL_GAP
+WHERE STUDENT_ID IN ('S001', 'S004', 'S006')
+  AND JOB_ID = 'J001'
+ORDER BY STUDENT_ID, CANONICAL_NAME;
+
+PROMPT
+PROMPT === COHORT GAP RESULTS ===
+
+SELECT
+    SKILL_ID,
+    SKILL,
+    DEMAND_PAIRS,
+    UNMET_PAIRS,
+    GAP_RATE,
+    STUDENTS_AFFECTED_COUNT,
+    STUDENTS_AFFECTED_PCT
+FROM V_COHORT_GAP
+ORDER BY SKILL_ID;
+
+SPOOL OFF
+
+/*
+  Export existing core-object DDL separately for a source fingerprint.
+  This is a metadata read, not execution of the exported DDL.
+*/
+
+SET FEEDBACK OFF
+SET HEADING OFF
+SET PAGESIZE 0
+SET LINESIZE 32767
+SET LONG 2000000
+SET LONGCHUNKSIZE 32767
+SET TRIMSPOOL ON
+
+SPOOL C:\Users\glenn\Placement_Intelligence_DBMS\docs\evidence\demo_core_ddl_baseline.sql
+
+SELECT DBMS_METADATA.GET_DDL(
+           CASE
+               WHEN OBJECT_TYPE = 'PACKAGE' THEN 'PACKAGE_SPEC'
+               WHEN OBJECT_TYPE = 'PACKAGE BODY' THEN 'PACKAGE_BODY'
+               ELSE OBJECT_TYPE
+           END,
+           OBJECT_NAME
+       )
+FROM USER_OBJECTS
+WHERE OBJECT_TYPE IN ('VIEW', 'PACKAGE', 'PACKAGE BODY', 'TRIGGER')
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+SPOOL OFF
+
+ROLLBACK;
+
+PROMPT Read-only DEMO fingerprint completed.
