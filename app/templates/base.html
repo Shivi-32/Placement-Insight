@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Placement Insight{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='css/styles.css') }}"><script defer src="{{ url_for('static',filename='js/app.js') }}"></script></head>
+<body><header class="site-header"><a class="brand" href="{{ url_for('home.index') }}">Placement <span>Insight</span></a><nav><a href="{{ url_for('jobs.index') }}">Jobs & Fit</a><a href="{{ url_for('students.index') }}">Students</a><a href="{{ url_for('applications.index') }}">Applications</a><a href="{{ url_for('placement.dashboard') }}">Placement Analytics</a></nav></header>
+<div class="profile-banner {{ 'readonly' if not writes_enabled else '' }}">{{ database_banner }} · Local academic prototype · Authentication not configured</div><main class="container">
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<section class="flash-list" aria-live="polite">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</section>{% endif %}{% endwith %}{% block content %}{% endblock %}</main><footer class="site-footer">Placement Insight · Oracle-backed explainable student–job matching</footer></body></html>

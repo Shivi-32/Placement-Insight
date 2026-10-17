@@ -313,8 +313,19 @@ CREATE OR REPLACE PACKAGE BODY PKG_PLACEMENT AS
     v_job_status JOB.STATUS%TYPE;
     v_exists NUMBER;
     v_accepted NUMBER;
+    v_locked_student STUDENT.STUDENT_ID%TYPE;
   BEGIN
     SAVEPOINT APPLY_SP;
+
+    /*
+      Serialize application creation with offer responses and offer creation
+      for this student. The shared lock order begins with STUDENT.
+    */
+    SELECT STUDENT_ID
+      INTO v_locked_student
+      FROM STUDENT
+     WHERE STUDENT_ID = p_student_id
+     FOR UPDATE;
 
     SELECT STATUS INTO v_job_status
     FROM JOB
@@ -378,28 +389,95 @@ CREATE OR REPLACE PACKAGE BODY PKG_PLACEMENT AS
     v_status APPLICATION.STATUS%TYPE;
     v_job_application JOB.JOB_ID%TYPE;
     v_job_round JOB.JOB_ID%TYPE;
+    v_round_no RECRUITMENT_ROUND.ROUND_NO%TYPE;
+    v_max_round_no RECRUITMENT_ROUND.ROUND_NO%TYPE;
+    v_prior_unpassed NUMBER;
+    v_existing_result NUMBER;
+    v_result VARCHAR2(20);
   BEGIN
-    IF UPPER(p_result) NOT IN ('SELECTED','REJECTED') THEN
-      RAISE_APPLICATION_ERROR(-20005,'Result must be SELECTED or REJECTED');
+    /* Normalize and validate input explicitly, including NULL/blank values. */
+    v_result := UPPER(TRIM(p_result));
+
+    IF v_result IS NULL OR v_result NOT IN ('SELECTED','REJECTED') THEN
+      RAISE_APPLICATION_ERROR(-20005,
+        'Result must be SELECTED or REJECTED');
     END IF;
-    SELECT a.STATUS,a.JOB_ID,r.JOB_ID
-      INTO v_status,v_job_application,v_job_round
-    FROM APPLICATION a
-    JOIN RECRUITMENT_ROUND r ON r.ROUND_ID=p_round_id
-    WHERE a.APPLICATION_ID=p_application_id
-    FOR UPDATE;
+
+    /* Lock the application so round results for the same application serialize. */
+    SELECT a.STATUS, a.JOB_ID, r.JOB_ID, r.ROUND_NO
+      INTO v_status, v_job_application, v_job_round, v_round_no
+      FROM APPLICATION a
+      JOIN RECRUITMENT_ROUND r ON r.ROUND_ID = p_round_id
+     WHERE a.APPLICATION_ID = p_application_id
+     FOR UPDATE OF a.STATUS;
+
     IF v_job_application <> v_job_round THEN
-      RAISE_APPLICATION_ERROR(-20013,'Round does not belong to the application job');
+      RAISE_APPLICATION_ERROR(-20013,
+        'Round does not belong to the application job');
     END IF;
+
     IF v_status <> 'APPLIED' THEN
-      RAISE_APPLICATION_ERROR(-20006,'Only APPLIED applications can receive a recruitment result');
+      RAISE_APPLICATION_ERROR(-20006,
+        'Only APPLIED applications can receive a recruitment result');
     END IF;
-    INSERT INTO ROUND_RESULT(APPLICATION_ID,ROUND_ID,RESULT,RESULT_DATE)
-    VALUES(p_application_id,p_round_id,UPPER(p_result),SYSDATE);
-    UPDATE APPLICATION SET STATUS=UPPER(p_result) WHERE APPLICATION_ID=p_application_id;
+
+    /* A round can receive only one result for a given application. */
+    SELECT COUNT(*)
+      INTO v_existing_result
+      FROM ROUND_RESULT
+     WHERE APPLICATION_ID = p_application_id
+       AND ROUND_ID = p_round_id;
+
+    IF v_existing_result > 0 THEN
+      RAISE_APPLICATION_ERROR(-20017,
+        'A result already exists for this application and round');
+    END IF;
+
+    /* Enforce the sequence: every earlier round must have been passed. */
+    SELECT COUNT(*)
+      INTO v_prior_unpassed
+      FROM RECRUITMENT_ROUND r
+     WHERE r.JOB_ID = v_job_application
+       AND r.ROUND_NO < v_round_no
+       AND NOT EXISTS (
+             SELECT 1
+               FROM ROUND_RESULT rr
+              WHERE rr.APPLICATION_ID = p_application_id
+                AND rr.ROUND_ID = r.ROUND_ID
+                AND rr.RESULT = 'SELECTED'
+           );
+
+    IF v_prior_unpassed > 0 THEN
+      RAISE_APPLICATION_ERROR(-20016,
+        'Earlier recruitment rounds must be passed before this round');
+    END IF;
+
+    SELECT MAX(ROUND_NO)
+      INTO v_max_round_no
+      FROM RECRUITMENT_ROUND
+     WHERE JOB_ID = v_job_application;
+
+    INSERT INTO ROUND_RESULT(APPLICATION_ID, ROUND_ID, RESULT, RESULT_DATE)
+    VALUES (p_application_id, p_round_id, v_result, SYSDATE);
+
+    IF v_result = 'REJECTED' THEN
+      /* Rejection at any round ends the application. */
+      UPDATE APPLICATION
+         SET STATUS = 'REJECTED'
+       WHERE APPLICATION_ID = p_application_id;
+    ELSIF v_round_no = v_max_round_no THEN
+      /* Only selection in the final configured round makes the application SELECTED. */
+      UPDATE APPLICATION
+         SET STATUS = 'SELECTED'
+       WHERE APPLICATION_ID = p_application_id;
+    ELSE
+      /* Keep status APPLIED after a passed intermediate round so the next round can be recorded. */
+      NULL;
+    END IF;
   EXCEPTION
     WHEN NO_DATA_FOUND THEN
-      RAISE_APPLICATION_ERROR(-20001,'Application or round does not exist');
+      RAISE_APPLICATION_ERROR(-20001,
+        'Application or round does not exist');
   END;
 
   PROCEDURE SP_MAKE_OFFER(p_application_id IN APPLICATION.APPLICATION_ID%TYPE,
@@ -407,17 +485,46 @@ CREATE OR REPLACE PACKAGE BODY PKG_PLACEMENT AS
                           p_offer_id OUT OFFER.OFFER_ID%TYPE) IS
     v_status APPLICATION.STATUS%TYPE;
     v_student APPLICATION.STUDENT_ID%TYPE;
+    v_initial_student STUDENT.STUDENT_ID%TYPE;
     v_existing NUMBER;
     v_accepted NUMBER;
   BEGIN
     SAVEPOINT OFFER_SP;
-    SELECT STATUS,STUDENT_ID INTO v_status,v_student FROM APPLICATION
-    WHERE APPLICATION_ID=p_application_id FOR UPDATE;
+
+    /*
+      Read the owning student, then lock STUDENT before locking APPLICATION.
+      This uses the same student-first lock order as SP_RESPOND_OFFER and
+      SP_APPLY, preventing races with accepted offers and new applications.
+    */
+    SELECT STUDENT_ID
+      INTO v_initial_student
+      FROM APPLICATION
+     WHERE APPLICATION_ID = p_application_id;
+
+    SELECT STUDENT_ID
+      INTO v_student
+      FROM STUDENT
+     WHERE STUDENT_ID = v_initial_student
+     FOR UPDATE;
+
+    SELECT STATUS, STUDENT_ID
+      INTO v_status, v_student
+      FROM APPLICATION
+     WHERE APPLICATION_ID = p_application_id
+     FOR UPDATE;
+
+    IF v_student <> v_initial_student THEN
+      RAISE_APPLICATION_ERROR(
+        -20018,
+        'Application owner changed during offer creation; retry the operation'
+      );
+    END IF;
+
     IF v_status <> 'SELECTED' THEN
       RAISE_APPLICATION_ERROR(-20007,'Only SELECTED applications can receive an offer');
     END IF;
-    IF p_ctc_lpa < 0 THEN
-      RAISE_APPLICATION_ERROR(-20008,'Offer salary cannot be negative');
+    IF p_ctc_lpa IS NULL OR p_ctc_lpa < 0 THEN
+      RAISE_APPLICATION_ERROR(-20008,'Offer salary must be provided and cannot be negative');
     END IF;
     SELECT COUNT(*) INTO v_existing FROM OFFER WHERE APPLICATION_ID=p_application_id;
     IF v_existing>0 THEN
@@ -447,43 +554,90 @@ CREATE OR REPLACE PACKAGE BODY PKG_PLACEMENT AS
     v_app APPLICATION.APPLICATION_ID%TYPE;
     v_student STUDENT.STUDENT_ID%TYPE;
     v_already NUMBER;
+    v_decision VARCHAR2(20);
   BEGIN
-    IF UPPER(p_decision) NOT IN ('ACCEPTED','REJECTED') THEN
-      RAISE_APPLICATION_ERROR(-20010,'Offer decision must be ACCEPTED or REJECTED');
+    IF p_offer_id IS NULL THEN
+      RAISE_APPLICATION_ERROR(-20001, 'Offer does not exist');
     END IF;
 
-    /* Lock the student row first: this serializes all offer responses for one student. */
-    SELECT a.STUDENT_ID,o.STATUS,o.APPLICATION_ID
-      INTO v_student,v_status,v_app
+    v_decision := UPPER(TRIM(p_decision));
+    IF v_decision IS NULL OR v_decision NOT IN ('ACCEPTED','REJECTED') THEN
+      RAISE_APPLICATION_ERROR(-20010, 'Offer decision must be ACCEPTED or REJECTED');
+    END IF;
+
+    /* Identify the student before acquiring locks. */
+    SELECT a.STUDENT_ID
+      INTO v_student
     FROM OFFER o
-    JOIN APPLICATION a ON a.APPLICATION_ID=o.APPLICATION_ID
-    WHERE o.OFFER_ID=p_offer_id;
+    JOIN APPLICATION a ON a.APPLICATION_ID = o.APPLICATION_ID
+    WHERE o.OFFER_ID = p_offer_id;
 
-    SELECT STUDENT_ID INTO v_student FROM STUDENT WHERE STUDENT_ID=v_student FOR UPDATE;
+    /* Serialize offer responses for this student. */
+    SELECT s.STUDENT_ID
+      INTO v_student
+    FROM STUDENT s
+    WHERE s.STUDENT_ID = v_student
+    FOR UPDATE;
 
-    SELECT COUNT(*) INTO v_already
-    FROM APPLICATION a JOIN OFFER o ON o.APPLICATION_ID=a.APPLICATION_ID
-    WHERE a.STUDENT_ID=v_student AND o.STATUS='ACCEPTED' AND o.OFFER_ID<>p_offer_id;
-    IF v_already>0 AND UPPER(p_decision)='ACCEPTED' THEN
-      RAISE_APPLICATION_ERROR(-20014,'Student already has another accepted offer');
-    END IF;
+    /* Re-read and lock the offer after obtaining the student lock.
+       Never rely on a status read before waiting for a lock. */
+    SELECT o.STATUS, o.APPLICATION_ID
+      INTO v_status, v_app
+    FROM OFFER o
+    WHERE o.OFFER_ID = p_offer_id
+    FOR UPDATE;
+
     IF v_status <> 'OFFERED' THEN
-      RAISE_APPLICATION_ERROR(-20011,'Only OFFERED offers can receive a response');
+      RAISE_APPLICATION_ERROR(-20011, 'Only OFFERED offers can receive a response');
     END IF;
 
-    UPDATE OFFER SET STATUS=UPPER(p_decision) WHERE OFFER_ID=p_offer_id;
-    IF UPPER(p_decision)='REJECTED' THEN
-      UPDATE APPLICATION SET STATUS='REJECTED' WHERE APPLICATION_ID=v_app;
-    ELSE
-      UPDATE APPLICATION SET STATUS='ACCEPTED' WHERE APPLICATION_ID=v_app;
+    SELECT COUNT(*)
+      INTO v_already
+    FROM APPLICATION a
+    JOIN OFFER o ON o.APPLICATION_ID = a.APPLICATION_ID
+    WHERE a.STUDENT_ID = v_student
+      AND o.STATUS = 'ACCEPTED'
+      AND o.OFFER_ID <> p_offer_id;
+
+    IF v_already > 0 AND v_decision = 'ACCEPTED' THEN
+      RAISE_APPLICATION_ERROR(-20014, 'Student already has another accepted offer');
+    END IF;
+
+    /* Defensive condition: the offer must still be OFFERED. */
+    UPDATE OFFER
+       SET STATUS = v_decision
+     WHERE OFFER_ID = p_offer_id
+       AND STATUS = 'OFFERED';
+
+    IF SQL%ROWCOUNT <> 1 THEN
+      RAISE_APPLICATION_ERROR(-20011, 'Only OFFERED offers can receive a response');
+    END IF;
+
+    IF v_decision = 'REJECTED' THEN
       UPDATE APPLICATION
-      SET STATUS='WITHDRAWN'
-      WHERE STUDENT_ID=v_student AND APPLICATION_ID<>v_app
-        AND STATUS IN ('APPLIED','SELECTED');
+         SET STATUS = 'REJECTED'
+       WHERE APPLICATION_ID = v_app;
+    ELSE
+      /*
+        TRG_OFFER_ACCEPT marks this application's status ACCEPTED and
+        withdraws the student's other active applications. Close the
+        corresponding competing offer records here, after that trigger runs.
+        The row-level trigger does not update OFFER itself, avoiding a
+        mutating-table operation.
+      */
+      UPDATE OFFER
+         SET STATUS = 'WITHDRAWN'
+       WHERE STATUS = 'OFFERED'
+         AND OFFER_ID <> p_offer_id
+         AND APPLICATION_ID IN (
+           SELECT APPLICATION_ID
+           FROM APPLICATION
+           WHERE STUDENT_ID = v_student
+         );
     END IF;
   EXCEPTION
     WHEN NO_DATA_FOUND THEN
-      RAISE_APPLICATION_ERROR(-20001,'Offer does not exist');
+      RAISE_APPLICATION_ERROR(-20001, 'Offer does not exist');
   END;
 END PKG_PLACEMENT;
 /
