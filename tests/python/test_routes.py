@@ -18,7 +18,10 @@ def test_health_returns_configured_profile(client):
     }
 
 
-def test_database_health_returns_database_identity(client, monkeypatch):
+def test_database_health_does_not_expose_database_identity(
+    client,
+    monkeypatch,
+):
     query_mock = Mock(return_value={
         "SESSION_USER": "PLACEMENT_TEST",
         "CONTAINER_NAME": "FREEPDB1",
@@ -32,15 +35,10 @@ def test_database_health_returns_database_identity(client, monkeypatch):
     response = client.get("/health/db")
 
     assert response.status_code == 200
-    assert response.get_json() == {
-        "status": "ok",
-        "database": {
-            "SESSION_USER": "PLACEMENT_TEST",
-            "CONTAINER_NAME": "FREEPDB1",
-        },
-    }
-    query_mock.assert_called_once()
+    assert response.get_json() == {"status": "ok"}
 
+    assert b"PLACEMENT_TEST" not in response.data
+    assert b"FREEPDB1" not in response.data
 
 def test_database_health_returns_503_when_query_fails(client, monkeypatch):
     monkeypatch.setattr(

@@ -1,0 +1,43 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Sign in · Placement Insight{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">PLACEMENT INSIGHT</p>
+    <h1>Welcome back</h1>
+    <p>Sign in to access your placement dashboard.</p>
+</section>
+
+<section class="panel" style="max-width: 520px; margin-inline: auto;">
+    <form method="post" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+        <label for="username">Username</label>
+        <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            maxlength="254"
+            style="display:block;width:100%;margin:8px 0 18px;padding:12px;"
+        >
+
+        <label for="password">Password</label>
+        <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            style="display:block;width:100%;margin:8px 0 20px;padding:12px;"
+        >
+
+        <button class="button primary" type="submit" style="width:100%;">
+            Sign in
+        </button>
+    </form>
+</section>
+{% endblock %}
