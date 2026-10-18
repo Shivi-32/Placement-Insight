@@ -8,6 +8,7 @@ def app():
     """Create a Flask application configured for isolated route tests."""
     test_app = create_app({
         "TESTING": True,
+        "LOGIN_DISABLED": True,
         "WTF_CSRF_ENABLED": False,
         "SECRET_KEY": "pytest-only-secret",
         "DATABASE_PROFILE": "TEST",

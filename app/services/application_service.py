@@ -1,5 +1,5 @@
 import oracledb
-from app.db import ensure_writes_enabled, get_db, query_all
+from app.db import ensure_writes_enabled, get_db, query_all, query_one
 
 
 def list_applications(student_id=None):
@@ -15,6 +15,32 @@ def list_applications(student_id=None):
         ORDER BY a.APPLIED_ON DESC, a.APPLICATION_ID DESC
     """, {"student_id": student_id or None})
 
+def get_application_student_id(application_id):
+    """Return the student linked to an application, or None if missing."""
+    row = query_one(
+        """
+        SELECT STUDENT_ID
+        FROM APPLICATION
+        WHERE APPLICATION_ID = :application_id
+        """,
+        {"application_id": application_id},
+    )
+    return row["student_id"] if row else None
+
+
+def get_offer_student_id(offer_id):
+    """Return the student who owns an offer, or None if missing."""
+    row = query_one(
+        """
+        SELECT a.STUDENT_ID
+        FROM OFFER o
+        JOIN APPLICATION a
+          ON a.APPLICATION_ID = o.APPLICATION_ID
+        WHERE o.OFFER_ID = :offer_id
+        """,
+        {"offer_id": offer_id},
+    )
+    return row["student_id"] if row else None
 
 def get_application_rounds(application_id):
     return query_all("""
