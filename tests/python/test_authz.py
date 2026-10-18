@@ -249,3 +249,110 @@ def test_placement_officer_can_access_placement_analytics(
     response = client.get("/placement")
 
     assert response.status_code == 200
+def test_inactive_accounts_are_excluded_from_login_lookup(monkeypatch):
+    """The Oracle login lookup must return active accounts only."""
+    from app.authentication import get_account_for_login
+
+    captured = {}
+
+    def fake_query_one(sql, params):
+        captured["sql"] = sql
+        captured["params"] = params
+        return None
+
+    monkeypatch.setattr(
+        "app.authentication.query_one",
+        fake_query_one,
+    )
+
+    user = get_account_for_login("Disabled_User")
+
+    assert user is None
+    assert "IS_ACTIVE = 'Y'" in " ".join(
+        captured["sql"].upper().split()
+    )
+    assert captured["params"] == {"username": "disabled_user"}
+
+
+def test_invalid_password_is_rejected(auth_client, monkeypatch):
+    """A valid username must not authenticate with the wrong password."""
+    client, users = auth_client
+
+    monkeypatch.setattr(
+        "app.routes.auth.get_account_for_login",
+        lambda username: users["1"] if username == "student_test" else None,
+    )
+
+    response = client.post(
+        "/auth/login",
+        data={
+            "username": "student_test",
+            "password": "definitely-the-wrong-password",
+        },
+    )
+
+    assert response.status_code == 401
+    assert b"Invalid username or password" in response.data
+
+
+def test_logout_clears_authenticated_session(auth_client, monkeypatch):
+    """After logout, protected routes require authentication again."""
+    client, users = auth_client
+
+    sign_in(client, monkeypatch, users["1"])
+
+    logout_response = client.post("/auth/logout")
+
+    assert logout_response.status_code == 302
+    assert "/auth/login" in logout_response.headers["Location"]
+
+    protected_response = client.get("/jobs")
+
+    assert protected_response.status_code == 302
+    assert "/auth/login" in protected_response.headers["Location"]
+
+
+def test_external_login_redirect_is_rejected(auth_client, monkeypatch):
+    """A successful login must not redirect to an external website."""
+    client, users = auth_client
+
+    monkeypatch.setattr(
+        "app.routes.auth.get_account_for_login",
+        lambda username: users["1"] if username == "student_test" else None,
+    )
+
+    response = client.post(
+        "/auth/login?next=https://attacker.example/steal-session",
+        data={
+            "username": "student_test",
+            "password": TEST_PASSWORD,
+        },
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/jobs"
+
+
+def test_login_requires_csrf_token():
+    """Login POST requests must be protected against CSRF."""
+    app = create_app({
+        "TESTING": True,
+        "LOGIN_DISABLED": False,
+        "WTF_CSRF_ENABLED": True,
+        "SECRET_KEY": "csrf-test-only-secret",
+        "DATABASE_PROFILE": "TEST",
+        "DATABASE_BANNER": "TEST DATABASE",
+        "WRITES_ENABLED": True,
+    })
+
+    client = app.test_client()
+
+    response = client.post(
+        "/auth/login",
+        data={
+            "username": "student_test",
+            "password": TEST_PASSWORD,
+        },
+    )
+
+    assert response.status_code == 400
