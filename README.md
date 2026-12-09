@@ -1,10 +1,10 @@
 # Placement Insight
 
-Placement Insight brings campus recruitment information into one place. Students can check whether they meet a role's requirements, see how their recorded skills and experience compare with the job, and follow their applications. Placement teams can review candidates, manage recruitment rounds and offers, and look for skill gaps across a cohort.
+Placement Insight brings campus recruitment information into one place. Students can check whether they meet a role's requirements, compare their recorded skills and experience with a job, and follow their applications. Placement teams can review candidates, manage recruitment rounds and offers, and identify skill gaps across a cohort.
 
-The application is built with Flask and Oracle Database. Most of the eligibility, fit and recruitment rules live in the database, rather than being repeated across application pages.
+The application uses Flask and Oracle Database. Eligibility checks, fit calculations and recruitment workflow rules are handled in the database rather than being duplicated across application pages.
 
-> **Current status:** Placement Insight is a locally run prototype. Its demonstration records are synthetic, and its Fit Index is a rule-based measure—not a machine-learning prediction or a probability of getting hired.
+> **Current status:** Placement Insight is a locally run prototype. Its demonstration records are synthetic. The Fit Index is a rule-based measure, not a machine-learning prediction or a probability of getting hired.
 
 ## Features
 
@@ -29,14 +29,14 @@ The application is built with Flask and Oracle Database. Most of the eligibility
 - PL/SQL procedures for applications, recruitment results, offers and offer responses.
 - Relational constraints and triggers to protect data relationships and recruitment state changes.
 
-## How the Fit Index is calculated
+## How the Fit Index works
 
-The system checks mandatory eligibility before calculating job fit. A student who does not meet a job's mandatory conditions receives an eligibility result with reason codes; the system does not assign that student–job pair a Fit Index.
+The system checks mandatory eligibility before calculating job fit. A student who does not meet a job's mandatory conditions receives an eligibility result with reason codes. The system does not assign that student–job pair a Fit Index.
 
 For an eligible pair, the Fit Index combines three components:
 
 | Component | Weight |
-| --- | ---: |
+|---|---:|
 | Required-skill match | 60% |
 | Project and certification evidence | 20% |
 | Role and location preferences | 20% |
@@ -57,7 +57,7 @@ The displayed bands are Strong (75 and above), Moderate (50 to below 75) and Wea
 
 ### Requirements
 
-- Python installed on your machine
+- Python
 - An Oracle Database instance with the Placement Insight schema installed
 - Git
 
@@ -90,13 +90,13 @@ Open `.env` and enter the connection details for your Oracle instance and the lo
 
 ### 4. Create the database objects
 
-The deployment scripts are in `db/deployment/`. Run them, in order, against a dedicated development or test schema:
+The deployment scripts are in `db/deployment/`. Run them in order against a dedicated development or test schema:
 
 1. `01_schema_and_golden_seed.sql`
 2. `02_database_engine.sql`
 3. `03_authentication.sql`
 
-Read the deployment and seeding notes before running these scripts. In particular, do not run setup or seed scripts against a database whose existing data you need to preserve. The demonstration cohort instructions are in `docs/DEMO_COHORT_SETUP.md` and `docs/TEST_SCHEMA_COHORT_SEED_WARNING.md`.
+Read the deployment and seeding notes before running these scripts. Do not run setup or seed scripts against a database whose existing data you need to preserve. The demonstration-cohort instructions are in `docs/DEMO_COHORT_SETUP.md` and `docs/TEST_SCHEMA_COHORT_SEED_WARNING.md`.
 
 ### 5. Start the application
 
@@ -114,7 +114,7 @@ Run the Python tests from the project directory:
 python -m pytest tests\python -q
 ```
 
-The latest recorded run completed with **74 passing Python tests**. SQL validation scripts are kept separately in `tests/sql/`. Some of those checks were run against the original test fixture and have not yet been rerun against the expanded 25-student demonstration cohort, so check their assumptions and target schema before using them.
+The latest recorded run completed with **74 passing Python tests**. SQL validation scripts are kept separately in `tests/sql/`. Some of those checks were run against the original test fixture and have not yet been rerun against the expanded 25-student demonstration cohort. Check their assumptions and target schema before treating those results as current.
 
 ## Project structure
 
@@ -137,6 +137,6 @@ Placement-Insight/
 - The Fit Index uses fixed, explainable rules. It has not been trained or evaluated against historical hiring outcomes.
 - Results depend on the information recorded in student profiles. The application does not independently test practical skills.
 - Live job-portal integration, general-purpose resume parsing, public self-registration and a learned ranking model are not part of the current version.
-- The application is intended for local use. A real institutional deployment would need additional work on hosting, account recovery, security, privacy, backups and monitoring.
+- The application is intended for local use. An institutional deployment would need additional work on hosting, account recovery, security, privacy, backups and monitoring.
 
 Future work includes refreshing the SQL validation suite for the expanded dataset, adding a reviewed import process for institutional and employer data, and evaluating the Fit Index weights against a suitable validation dataset.
