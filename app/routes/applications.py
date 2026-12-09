@@ -12,7 +12,7 @@ from flask import (
 )
 from flask_login import current_user
 
-from app.authz import roles_required
+from app.authz import deny_access, roles_required
 from app.errors import oracle_user_message
 from app.services.application_service import (
     get_application_rounds,
@@ -158,7 +158,9 @@ def respond(offer_id):
             abort(404)
 
         if offer_student_id != current_user.student_id:
-            abort(403)
+            return deny_access(
+                "For privacy, you can respond only to offers linked to your own student account."
+            )
 
     try:
         decision = (request.form.get("decision") or "").strip()

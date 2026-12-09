@@ -1,0 +1,22 @@
+﻿job_id,source_job_id,title,role,company,industry,location,salary_min_lpa,salary_max_lpa,graduation_year,minimum_cgpa,maximum_backlogs,minimum_tenth_percent,minimum_twelfth_percent,eligible_program_ids,required_skills,recruitment_round
+DPI001,PI_DEMO_COHORT_001,Graduate Software Engineer,Software Engineer,Northstar Digital,Software,Bengaluru,6.0,10.0,2029,7.0,1,70,70,1; 2,Java; SQL; Git; REST APIs,Technical Interview
+DPI002,PI_DEMO_COHORT_002,Junior Frontend Developer,Frontend Developer,PixelForge Labs,Web Development,Chennai,5.0,8.0,2030,6.5,2,65,65,1; 2,HTML; CSS; JavaScript; React,Technical Assessment
+DPI003,PI_DEMO_COHORT_003,Associate Backend Developer,Backend Developer,Loopstack Software,Software,Bengaluru,7.0,11.0,2029,7.0,1,70,70,1; 2,Java; Spring Boot; SQL; REST APIs,Technical Interview
+DPI004,PI_DEMO_COHORT_004,Full Stack Engineer Trainee,Full Stack Developer,Blueleaf Systems,Software,Hyderabad,6.0,10.0,2030,6.5,2,65,65,1; 2,JavaScript; React; Node.js; SQL; REST APIs,Practical Coding Round
+DPI005,PI_DEMO_COHORT_005,QA Automation Engineer,QA Automation Engineer,Meridian Quality Engineering,Quality Engineering,Pune,4.5,7.0,2028,6.5,2,65,65,2,Python; Selenium; SQL; Git,Automation Exercise
+DPI006,PI_DEMO_COHORT_006,Cloud Support Associate,Cloud Engineer,CloudHarbor Technologies,Cloud Services,Chennai,5.0,8.0,2028,6.5,2,65,65,1; 2,AWS; Linux; Networking,Infrastructure Interview
+DPI007,PI_DEMO_COHORT_007,DevOps Engineer Trainee,DevOps Engineer,Aster Platform Systems,Cloud & Infrastructure,Remote,6.0,9.0,2029,7.0,1,70,70,1; 2,Linux; Docker; Git; CI/CD,Technical Interview
+DPI008,PI_DEMO_COHORT_008,Junior Cybersecurity Analyst,Cybersecurity Analyst,Orbit Security Works,Cybersecurity,Bengaluru,6.0,9.0,2029,7.0,1,70,70,1; 2,Networking; Cybersecurity; Linux; Python,Security Assessment
+DPI009,PI_DEMO_COHORT_009,Associate Business Analyst,Business Analyst,BrightPath Consulting,Consulting,Chennai,4.5,7.0,2028,6.5,2,65,65,1; 2,Excel; SQL; Agile; Tableau,Case Study
+DPI010,PI_DEMO_COHORT_010,UI/UX Designer Intern,UI/UX Designer,Studio Forma,Design,Remote,5.0,8.0,2030,6.5,2,65,65,1; 2,Figma; UX Research; HTML; CSS,Portfolio Review
+DPI011,PI_DEMO_COHORT_011,Mobile App Developer,Mobile App Developer,Nexora Mobility,Mobile Software,Hyderabad,6.0,10.0,2029,7.0,1,70,70,1; 2,Kotlin; REST APIs; SQL; Git,Practical Coding Round
+DPI012,PI_DEMO_COHORT_012,Database Administrator Trainee,Database Administrator,DataCore Systems,Database Technology,Pune,4.8,7.5,2028,6.5,2,65,65,1; 2,SQL; Oracle PL/SQL; Linux; Data Modelling,Database Exercise
+DPI013,PI_DEMO_COHORT_013,Embedded Software Engineer,Embedded Systems Engineer,Cobalt Embedded Labs,Embedded Systems,Coimbatore,5.0,8.5,2029,7.0,1,70,70,2,C; Embedded C; Linux; Networking,Embedded Coding Round
+DPI014,PI_DEMO_COHORT_014,Network Operations Engineer,Network Engineer,Signal Network Services,Networking,Chennai,4.0,7.0,2028,6.5,2,65,65,1; 2,Networking; Linux; Cybersecurity,Network Troubleshooting
+DPI015,PI_DEMO_COHORT_015,Graduate Data Engineer,Data Engineer,Fieldstone Data,Data Engineering,Bengaluru,7.0,12.0,2030,7.5,1,75,75,1; 2,Python; SQL; ETL; Docker; AWS,Data Pipeline Exercise
+DPI016,PI_DEMO_COHORT_016,Product Insights Analyst,Product Analyst,Pioneer Product Labs,Product Analytics,Mumbai,6.0,9.0,2029,7.0,1,70,70,1; 2,SQL; Statistics; Excel; Power BI,Analytics Case Study
+DPI017,PI_DEMO_COHORT_017,Game Developer Trainee,Game Developer,Copperleaf Interactive,Game Development,Hyderabad,5.0,8.0,2028,6.5,2,65,65,1; 2,C#; Unity; Git; Scripting,Portfolio and Coding
+DPI018,PI_DEMO_COHORT_018,IT Support Engineer,IT Support Analyst,Harbor IT Services,IT Services,Coimbatore,3.5,5.5,2027,6.0,2,60,60,1; 2,Linux; Networking; ITIL; SQL,Support Scenario
+DPI019,PI_DEMO_COHORT_019,Analytics Engineer I,Analytics Engineer,MetricSpring Analytics,Analytics,Bengaluru,6.5,10.0,2029,7.0,1,70,70,1; 2,SQL; Python; Power BI; Data Modelling,Analytics Exercise
+DPI020,PI_DEMO_COHORT_020,Cloud Platform Associate,Cloud Engineer,Aster Platform Systems,Cloud & Infrastructure,Remote,7.0,12.0,2030,7.5,1,75,75,1; 2,AWS; Docker; Kubernetes; CI/CD; Linux,Platform Interview
+DPI021,PI_DEMO_COHORT_021,Data Quality Analyst,Data Analyst,Northstar Digital,Analytics,Pune,5.0,8.0,2028,6.5,2,65,65,1; 2,SQL; Excel; Python; Statistics,Data Quality Exercise

@@ -38,7 +38,9 @@ def dashboard(student_id):
     student_id = student_id.upper()
 
     # Enforce ownership on the server, not just in the template.
-    require_student_scope(student_id)
+    scope_response = require_student_scope(student_id)
+    if scope_response is not None:
+        return scope_response
 
     try:
         student = get_student(student_id)

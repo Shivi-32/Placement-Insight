@@ -1,28 +1,21 @@
-"""Home dashboard routes."""
-
-from flask import (
-    Blueprint,
-    current_app,
-    redirect,
-    render_template,
-    url_for,
-)
+"""Landing page and authenticated home dashboard routes."""
+from flask import Blueprint, current_app, redirect, render_template, url_for
 from flask_login import current_user
 
-from app.authz import roles_required
 from app.services.dashboard_service import get_home_dashboard
 
 bp = Blueprint("home", __name__)
 
 
 @bp.get("/")
-@roles_required("STUDENT", "PLACEMENT_OFFICER")
 def index():
-    """Route users to the dashboard appropriate for their role."""
-
-    # Keep existing isolated route tests independent of authentication.
-    # Normal application requests must use the authenticated user's role.
-    if (
+    """Show portal choices to visitors and route authenticated users appropriately."""
+    if not current_user.is_authenticated:
+        # Keep isolated legacy route tests independent of authentication.
+        # In normal application use, anonymous visitors see the public landing page.
+        if not current_app.config.get("LOGIN_DISABLED", False):
+            return render_template("landing.html")
+    elif (
         not current_app.config.get("LOGIN_DISABLED", False)
         and current_user.role == "STUDENT"
     ):
@@ -39,10 +32,8 @@ def index():
             data=get_home_dashboard(),
             db_error=None,
         )
-
     except Exception:
         current_app.logger.exception("Unable to load home dashboard")
-
         return render_template(
             "home.html",
             data=None,

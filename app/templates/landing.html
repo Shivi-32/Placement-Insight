@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Insight · Campus placements, made clearer{% endblock %}
+
+{% block content %}
+<section class="landing-hero" aria-labelledby="landing-title">
+    <div class="landing-copy">
+        <p class="eyebrow eyebrow-pill"><span class="eyebrow-dot" aria-hidden="true"></span> YOUR CAMPUS-TO-CAREER WORKSPACE</p>
+        <h1 id="landing-title">Find your fit.<br><span>Take your<br>next step.</span></h1>
+        <p class="landing-lede">Explore campus opportunities, understand your eligibility and skill gaps, and keep your placement journey organised—from application to offer.</p>
+        <div class="hero-actions">
+            <a class="button button-primary button-large" href="{{ url_for('auth.login') }}">Sign in to your workspace <span aria-hidden="true">↗</span></a>
+            <a class="button button-quiet button-large" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="landing-trust-line"><span class="trust-check" aria-hidden="true">✓</span><span>Role-based access</span><span class="trust-separator" aria-hidden="true"></span><span>Explainable job-fit insights</span></div>
+    </div>
+
+    <div class="landing-visual" aria-label="Illustrative preview of the Placement Insight workspace">
+        <div class="visual-orbit orbit-one" aria-hidden="true"></div><div class="visual-orbit orbit-two" aria-hidden="true"></div>
+        <div class="preview-window">
+            <div class="preview-window-top"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span>YOUR PLACEMENT WORKSPACE</span><span class="preview-live"><i aria-hidden="true"></i> OVERVIEW</span></div>
+            <div class="preview-body">
+                <div class="preview-welcome"><div><span class="preview-eyebrow">A CLEARER VIEW</span><h2>Know where you stand.</h2></div><span class="preview-spark" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M14 2.8l2.7 8.1 8.1 3.1-8.1 2.7-2.7 8.1-3.1-8.1-8.1-2.7 8.1-3.1L14 2.8Z" fill="currentColor"/></svg></span></div>
+                <div class="preview-insight-row">
+                    <article class="preview-insight"><span class="preview-icon preview-icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v12H4zM8 7.5V5.7A1.7 1.7 0 0 1 9.7 4h4.6A1.7 1.7 0 0 1 16 5.7v1.8M4 12h16"/></svg></span><span><strong>Opportunities</strong><small>Explore available roles</small></span><span class="preview-chevron" aria-hidden="true">↗</span></article>
+                    <article class="preview-insight"><span class="preview-icon preview-icon-coral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/><circle cx="12" cy="12" r="9"/></svg></span><span><strong>Eligibility &amp; fit</strong><small>Understand the evidence</small></span><span class="preview-chevron" aria-hidden="true">↗</span></article>
+                    <article class="preview-insight"><span class="preview-icon preview-icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.8h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5.3A1.5 1.5 0 0 1 7.5 3.8Z"/><path d="M14 4v4h4M9 13h6M9 16.5h4"/></svg></span><span><strong>Application progress</strong><small>Keep every step in view</small></span><span class="preview-chevron" aria-hidden="true">↗</span></article>
+                </div>
+                <div class="preview-footnote"><span class="preview-footnote-mark" aria-hidden="true">i</span><span>Eligibility and job fit are shown separately so the reasoning stays clear.</span></div>
+            </div>
+        </div>
+        <div class="floating-note note-top"><span class="note-symbol note-symbol-coral" aria-hidden="true">✳</span><span><strong>Clarity first</strong><small>See what matters</small></span></div>
+        <div class="floating-note note-bottom"><span class="note-symbol note-symbol-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.2 17 19 7"/></svg></span><span><strong>Built around your journey</strong><small>From roles to outcomes</small></span></div>
+        <p class="visual-disclaimer">Illustrative interface preview</p>
+    </div>
+</section>
+
+<section class="landing-benefits section-block" aria-labelledby="benefits-title">
+    <div class="section-intro"><p class="eyebrow">A LITTLE MORE CLARITY</p><h2 id="benefits-title">More clarity at <span>every step.</span></h2><p>Everything you need to navigate your placement journey in one organised workspace.</p></div>
+    <div class="benefit-grid">
+        <article class="benefit-item"><div class="benefit-icon benefit-icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12.5" rx="2"/><path d="M8 7.5V5.7A1.7 1.7 0 0 1 9.7 4h4.6A1.7 1.7 0 0 1 16 5.7v1.8M3.5 12h17"/></svg></div><h3>Discover opportunities</h3><p>Explore the roles and internships available through your placement portal.</p><a href="{{ url_for('auth.student_login') }}" class="benefit-link">Explore the student portal <span aria-hidden="true">→</span></a></article>
+        <article class="benefit-item"><div class="benefit-icon benefit-icon-coral" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8 12.2 2.6 2.6 5.7-6"/></svg></div><h3>Understand your fit</h3><p>Review eligibility, job-fit information, and the skills you may need to strengthen.</p><a href="{{ url_for('auth.student_login') }}" class="benefit-link">See your fit <span aria-hidden="true">→</span></a></article>
+        <article class="benefit-item"><div class="benefit-icon benefit-icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.8h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V5.3A1.5 1.5 0 0 1 7.5 3.8Z"/><path d="M14 4v4h4M9 13h6M9 16.5h6"/></svg></div><h3>Track your progress</h3><p>Keep applications and offer updates organised as you move through the placement process.</p><a href="{{ url_for('auth.login') }}" class="benefit-link">View your workspace <span aria-hidden="true">→</span></a></article>
+    </div>
+</section>
+
+<section class="how-section section-block" id="how-it-works" aria-labelledby="how-title">
+    <div class="how-copy"><p class="eyebrow">HOW IT WORKS</p><h2 id="how-title">A clearer path from application to offer.</h2><p>Less guesswork. More context for the decisions you make along the way.</p><a class="button button-primary" href="{{ url_for('auth.login') }}">Get started <span aria-hidden="true">↗</span></a></div>
+    <div class="steps-list">
+        <article class="step-item"><span class="step-number">01</span><div><h3>Explore</h3><p>Browse opportunities and review the requirements for each role.</p></div><span class="step-arrow" aria-hidden="true">↗</span></article>
+        <article class="step-item"><span class="step-number">02</span><div><h3>Understand</h3><p>Review your fit and identify skill gaps that may need attention.</p></div><span class="step-arrow" aria-hidden="true">↗</span></article>
+        <article class="step-item"><span class="step-number">03</span><div><h3>Track</h3><p>Follow your applications and review the status of your placement opportunities.</p></div><span class="step-arrow" aria-hidden="true">↗</span></article>
+    </div>
+</section>
+
+<section class="teams-section" id="placement-teams" aria-labelledby="teams-title">
+    <div class="teams-accent" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="teams-copy"><p class="eyebrow">FOR PLACEMENT TEAMS</p><h2 id="teams-title">Better visibility for placement teams.</h2><p>Bring candidate information, job-fit insights, recruitment progress, and offer outcomes into one structured workspace.</p><a class="button button-light" href="{{ url_for('auth.officer_login') }}">Access the placement workspace <span aria-hidden="true">↗</span></a></div>
+    <div class="teams-checklist"><div><span aria-hidden="true">✓</span><p>Review student profiles and job matches</p></div><div><span aria-hidden="true">✓</span><p>Follow recruitment rounds and results</p></div><div><span aria-hidden="true">✓</span><p>Understand offers and cohort skill gaps</p></div></div>
+</section>
+
+<section class="landing-cta" aria-labelledby="closing-title"><div><p class="eyebrow">YOUR NEXT STEP</p><h2 id="closing-title">Your next opportunity starts with a clearer view.</h2><p>Sign in to explore your placement workspace and pick up where you left off.</p></div><a class="button button-primary button-large" href="{{ url_for('auth.login') }}">Sign in to continue <span aria-hidden="true">↗</span></a></section>
+{% endblock %}
