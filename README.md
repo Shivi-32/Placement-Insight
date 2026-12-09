@@ -36,7 +36,7 @@ The system checks mandatory eligibility before calculating job fit. A student wh
 For an eligible pair, the Fit Index combines three components:
 
 | Component | Weight |
-|---|---:|
+| --- | ---: |
 | Required-skill match | 60% |
 | Project and certification evidence | 20% |
 | Role and location preferences | 20% |
